@@ -310,14 +310,8 @@ async function refreshUnread() {
 
 if (!configured) {
   // Antes de a base de dados estar ligada, os visitantes veem um "em breve"
-  app.replaceChildren(h('div', { class: 'landing' },
-    h('div', { class: 'land-card', style: 'min-height:min(88vh,720px)' },
-      h('div', { class: 'land-hero' },
-        art('ball', 72),
-        h('h1', { class: 'land-word' }, 'TENNOVA', h('small', {}, 'CHALLENGE')),
-        h('p', { class: 'land-title' }, `Em breve no ${CONFIG.CLUB_NAME}.`),
-        h('p', { class: 'land-sub' }, 'A época 2027 arranca a 1 de janeiro. Desafios, escada, torneios e prémios para todos os atletas do clube.'),
-        h('p', { class: 'land-sub', style: 'font-size:13px;opacity:.7' }, `${CONFIG.CLUB_NAME} · ${CONFIG.CLUB_CITY}`)))));
+  app.replaceChildren(h('div', { class: 'landing' }, landingHero(true),
+    h('p', { class: 'land-foot' }, h('a', { href: 'regulamento.html' }, 'Ver o regulamento'), ` · ${CONFIG.CLUB_NAME} · ${CONFIG.CLUB_CITY}`)));
   console.info('TENNOVA: preenche SUPABASE_URL e SUPABASE_ANON_KEY no config.js (ver README).');
 } else {
   sb.auth.onAuthStateChange((event, session) => {
@@ -704,35 +698,89 @@ function levelName(v) {
   return league({ level: v }).name;
 }
 
+// Campo visto de cima (piso azul com contorno verde, linhas, rede e bola) para a capa
+function courtSvg() { return `<svg viewBox="0 0 400 760" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" aria-hidden="true">
+  <defs>
+    <filter id="hxGrain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3" result="g"/>
+      <feColorMatrix in="g" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .7 -.3" result="w"/>
+      <feComposite in="w" in2="SourceGraphic" operator="in" result="wi"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".008 .03" numOctaves="2" seed="8" result="m"/>
+      <feColorMatrix in="m" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .5 -.18" result="mo"/>
+      <feComposite in="mo" in2="SourceGraphic" operator="in" result="moi"/>
+      <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="moi"/><feMergeNode in="wi"/></feMerge>
+    </filter>
+    <linearGradient id="hxShade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#061226" stop-opacity=".78"/><stop offset=".42" stop-color="#061226" stop-opacity=".2"/>
+      <stop offset=".7" stop-color="#061226" stop-opacity=".05"/><stop offset="1" stop-color="#061226" stop-opacity=".7"/>
+    </linearGradient>
+    <filter id="hxBlur" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="4"/></filter>
+  </defs>
+  <rect width="400" height="760" fill="#2B6A46" filter="url(#hxGrain)"/>
+  <rect x="40" y="40" width="320" height="680" fill="#1F55A6" filter="url(#hxGrain)"/>
+  <g fill="#F2F5F0" opacity=".9">
+    <rect x="40" y="40" width="320" height="4"/><rect x="40" y="716" width="320" height="4"/>
+    <rect x="40" y="40" width="4" height="680"/><rect x="356" y="40" width="4" height="680"/>
+    <rect x="80" y="40" width="3" height="680"/><rect x="317" y="40" width="3" height="680"/>
+    <rect x="80" y="210" width="240" height="3"/><rect x="80" y="547" width="240" height="3"/>
+    <rect x="198.5" y="210" width="3" height="340"/>
+    <rect x="198.5" y="40" width="3" height="10"/><rect x="198.5" y="710" width="3" height="10"/>
+  </g>
+  <rect x="26" y="384" width="348" height="9" fill="#04101F" opacity=".35" filter="url(#hxBlur)"/>
+  <rect x="26" y="377" width="348" height="5" fill="#E9EDF2"/>
+  <rect x="26" y="382" width="348" height="2" fill="#0B1B33" opacity=".5"/>
+  <ellipse cx="262" cy="512" rx="13" ry="4" fill="#020A16" opacity=".55" filter="url(#hxBlur)"/>
+  <use href="#tnBall" x="246" y="486" width="24" height="24"/>
+  <rect width="400" height="760" fill="url(#hxShade)"/>
+</svg>`; }
+
+function landingHero(soon) {
+  const court = h('div', { class: 'hx-court' });
+  court.innerHTML = courtSvg(); // decorativo e estático
+  const go = (m) => () => openSheet(m);
+  return h('div', { class: 'hx' },
+    court,
+    h('nav', { class: 'hx-nav', 'aria-label': 'TENNOVA CHALLENGE' },
+      h('span', { class: 'hx-brand' }, h('b', {}, 'TENNOVA'), h('small', {}, 'CHALLENGE')),
+      soon ? h('span', { class: 'hx-pill' }, 'Em breve')
+        : h('button', { class: 'hx-pill', type: 'button', onclick: go('entrar') }, 'Entrar')),
+    h('div', { class: 'hx-body' },
+      h('p', { class: 'hx-kicker' }, h('span', { class: 'live-dot hx-dot' }), soon ? 'Época 2027 · arranca a 1 de janeiro' : `${CONFIG.CLUB_NAME} · Época 2027`),
+      h('h1', { class: 'hx-title' }, h('span', {}, 'Joga.'), h('span', {}, 'Sobe.'), h('span', { class: 'lime' }, 'Ganha.')),
+      h('div', { class: 'hx-rule', 'aria-hidden': 'true' }),
+      h('p', { class: 'hx-sub' }, `A competição interna do ${CONFIG.CLUB_NAME}. Desafia atletas do teu nível, sobe na escada e ganha prémios.`),
+      soon ? h('p', { class: 'hx-soon' }, 'O site abre em breve. Fala com o teu treinador para estares entre os primeiros.')
+        : h('div', { class: 'hx-ctas' },
+          h('button', { class: 'hx-cta', type: 'button', onclick: go('registar') }, 'Entrar no Challenge', h('span', { class: 'hx-arrow', 'aria-hidden': 'true' }, '→')),
+          h('button', { class: 'hx-ghost', type: 'button', onclick: go('entrar') }, 'Já tenho conta'))),
+    h(soon ? 'div' : 'button', { class: 'hx-float', type: soon ? null : 'button', onclick: soon ? null : go('registar') },
+      h('b', {}, 'Encontra o teu adversário'),
+      h('span', {}, 'Atletas do teu nível, de todas as turmas.'),
+      soon ? null : h('small', {}, 'Ver jogadores →')),
+    h('div', { class: 'hx-stats' },
+      [['4', 'Campos'], ['3', 'Turmas'], ['4', 'Categorias'], ['2027', 'Época']].map(([n, l]) =>
+        h('div', {}, h('b', {}, n), h('span', {}, l)))));
+}
+
 function viewAuth(mode) {
-  const strings = h('div', { class: 'land-strings' });
-  strings.innerHTML = STRINGS_SVG; // decorativo e estático
   const features = [
-    ['🪜', 'Escada', 'Desafia quem está acima e fica com o lugar dele.'],
-    ['⚔️', 'Head to Head', 'Consulta os confrontos antes de desafiar.'],
-    ['🏆', 'Torneios', 'Quadros, eliminatórias e finais.'],
-    ['🟢', 'Open to Play', 'Diz quando estás livre e os jogadores do teu nível ficam a saber.'],
+    ['ladder', 'Torneio escada', 'Desafia quem está até 3 lugares acima e fica com o lugar.'],
+    ['users', 'Head to Head', 'Vê os confrontos e a probabilidade antes de desafiar.'],
+    ['trophy', 'Torneios', 'Quadros, eliminatórias e finais no clube.'],
+    ['pulse', 'Open to Play', 'Diz quando estás livre e os atletas do teu nível ficam a saber.'],
   ];
   if (mode) setTimeout(() => openSheet(mode), 0);
   return h('div', { class: 'landing' },
-    h('div', { class: 'land-card' },
-      strings,
-      h('nav', { class: 'land-nav', 'aria-label': 'TENNOVA CHALLENGE' },
-        h('span', { class: 'brand' }, h('b', { style: 'font-size:15px;letter-spacing:.02em' }, CONFIG.CLUB_NAME), h('small', { style: 'letter-spacing:.12em' }, (CONFIG.CLUB_CITY || '').toUpperCase())),
-        h('button', { class: 'land-menu', type: 'button', onclick: () => openSheet('entrar') }, 'Entrar')),
-      h('div', { class: 'land-hero' },
-        h('button', { class: 'land-badge', type: 'button', onclick: () => openSheet('registar') },
-          h('span', { class: 'new' }, 'NOVO'), 'Torneios internos e escada', h('span', { 'aria-hidden': 'true' }, ' →')),
-        h('h1', { class: 'land-word' }, 'TENNOVA', h('small', {}, 'CHALLENGE')),
-        h('p', { class: 'land-title' }, 'O ténis do teu clube, agora competitivo.'),
-        h('p', { class: 'land-sub' }, `Desafia atletas do teu nível, sobe na escada, ganha medalhas e torneios. Feito para os atletas do ${CONFIG.CLUB_NAME}${CONFIG.CLUB_CITY ? ', na ' + CONFIG.CLUB_CITY : ''}.`),
-        h('div', { class: 'land-ctas' },
-          h('button', { class: 'land-cta', type: 'button', onclick: () => openSheet('registar') }, 'Entrar no Challenge', h('span', { 'aria-hidden': 'true' }, ' →')),
-          h('button', { class: 'land-link', type: 'button', onclick: () => openSheet('entrar') }, 'Já tenho conta')))),
+    landingHero(false),
     h('section', { class: 'land-features' }, features.map(([ic, t, d]) =>
-      h('div', { class: 'land-feature' }, h('span', { class: 'ic', 'aria-hidden': 'true' }, ic),
+      h('div', { class: 'land-feature' }, h('span', { class: 'tile-ico' }, icon(ic, 20)),
         h('div', {}, h('b', {}, t), h('p', {}, d))))),
-    h('p', { class: 'land-foot' }, h('a', { href: 'privacidade.html' }, 'Política de privacidade')));
+    h('section', { class: 'hx-prizes', 'aria-label': 'Prémios' },
+      h('h2', {}, 'Prémios da época'),
+      h('div', { class: 'hx-prize-row' },
+        [['medal', '1.º', 'Aula particular', 'Jogador do ano'], ['ball', '', 'Pack de bolas', 'Sorteio mensal'], ['trophy', '', 'Troféu TENNOVA', '1.º a 31/12/2027']].map(([k, lb, t, d]) =>
+          h('div', { class: 'hx-prize' }, art(k, 52, lb), h('b', {}, t), h('span', {}, d))))),
+    h('p', { class: 'land-foot' }, h('a', { href: 'regulamento.html' }, 'Regulamento'), ' · ', h('a', { href: 'privacidade.html' }, 'Política de privacidade')));
 }
 
 function viewNewPassword() {
