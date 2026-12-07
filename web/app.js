@@ -2330,6 +2330,7 @@ function viewRules() {
     h('ul', { style: 'margin:0;padding-left:20px;line-height:1.55', class: 'small' }, items.map((t) => h('li', { style: 'margin:4px 0' }, t))));
   return h('div', { class: 'stack', style: 'gap:14px' },
     backHeader('Como funciona', '#/premios'),
+    h('a', { href: 'regulamento.html', target: '_blank', rel: 'noopener', class: 'btn ghost' }, icon('book', 18), 'Regulamento numa página (para imprimir)'),
     h('p', { class: 'muted', style: 'margin:0;line-height:1.5' }, `O TENNOVA CHALLENGE é a competição interna do ${CONFIG.CLUB_NAME}. Desafias, jogas, registas o resultado e sobes.`),
     sec('ball', 'Um jogo, do início ao fim', [
       'Encontra um adversário em Jogadores (ou no Mural) e envia o desafio com dia, hora e campo.',

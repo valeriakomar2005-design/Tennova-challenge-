@@ -115,3 +115,8 @@ O plano gratuito do Supabase e da Netlify chega para um clube (centenas de atlet
 - **Reserva de campos**: precisa de o clube concordar em usar o site como agenda oficial dos campos.
 - **Torneios com fase de grupos**: por agora os torneios são só eliminatórias até à final.
 - Notificações no telemóvel fora do site (push) e app instalável.
+
+## Regulamento numa página
+
+- No site: `tennova-challenge.netlify.app/regulamento.html` (também há um botão em **Competir → Como funciona**).
+- Em PDF para imprimir ou mandar por WhatsApp: [`docs/regulamento-tennova-challenge.pdf`](docs/regulamento-tennova-challenge.pdf).
