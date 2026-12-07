@@ -309,10 +309,16 @@ async function refreshUnread() {
 // ---------------------------------------------------------------------
 
 if (!configured) {
-  app.replaceChildren(h('div', { class: 'auth' },
-    brandHero('Falta ligar o site à base de dados.'),
-    h('div', { class: 'card note' },
-      'Abre o ficheiro config.js e preenche SUPABASE_URL e SUPABASE_ANON_KEY com os valores do teu projeto Supabase (Project Settings → API). Os passos estão no README.')));
+  // Antes de a base de dados estar ligada, os visitantes veem um "em breve"
+  app.replaceChildren(h('div', { class: 'landing' },
+    h('div', { class: 'land-card', style: 'min-height:min(88vh,720px)' },
+      h('div', { class: 'land-hero' },
+        art('ball', 72),
+        h('h1', { class: 'land-word' }, 'TENNOVA', h('small', {}, 'CHALLENGE')),
+        h('p', { class: 'land-title' }, `Em breve no ${CONFIG.CLUB_NAME}.`),
+        h('p', { class: 'land-sub' }, 'A época 2027 arranca a 1 de janeiro. Desafios, escada, torneios e prémios para todos os atletas do clube.'),
+        h('p', { class: 'land-sub', style: 'font-size:13px;opacity:.7' }, `${CONFIG.CLUB_NAME} · ${CONFIG.CLUB_CITY}`)))));
+  console.info('TENNOVA: preenche SUPABASE_URL e SUPABASE_ANON_KEY no config.js (ver README).');
 } else {
   sb.auth.onAuthStateChange((event, session) => {
     if (event === 'PASSWORD_RECOVERY') state.recovery = true;
