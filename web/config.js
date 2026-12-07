@@ -1,0 +1,41 @@
+// =====================================================================
+// TENNOVA CHALLENGE — configuração
+// Este é o único ficheiro que precisas de editar.
+// =====================================================================
+
+export const CONFIG = {
+  // Supabase → botão "Connect" (ou Project Settings → API Keys)
+  SUPABASE_URL: 'COLOCA_AQUI_O_PROJECT_URL',            // ex.: https://abcdefgh.supabase.co
+  SUPABASE_ANON_KEY: 'COLOCA_AQUI_A_PUBLISHABLE_KEY',   // a "Publishable key" (sb_publishable_...). NUNCA a "Secret key" (sb_secret_...)
+
+  CLUB_NAME: 'Clube da Praia',
+  CLUB_CITY: 'Póvoa de Varzim',
+
+  // Turmas que aparecem no registo e nos filtros
+  // Cada atleta pode escolher várias (quem treina com mais do que um treinador).
+  // "Outra / sem turma" tem de ficar sempre em último lugar.
+  TURMAS: ['Turmas da Valéria', 'Turmas do Gonçalo (sábado)', 'Turmas do Frank', 'Outra / sem turma'],
+
+  // Campos disponíveis para marcar jogos
+  CAMPOS: ['Campo Indoor 1', 'Campo Indoor 2', 'Campo Outdoor 1', 'Campo Outdoor 2', 'A combinar'],
+
+  // Mínimo de jogos confirmados no mês para entrar no sorteio
+  RAFFLE_MIN_GAMES: 8,
+
+  // Desafio semanal extra (jogos confirmados com atletas de outra turma, de segunda a domingo)
+  WEEKLY_CHALLENGE: { text: 'Joga 2 vezes com atletas de outra turma', goal: 2 },
+
+  // Divisões / categorias (pelo nível de cada atleta, que muda com os resultados).
+  // `start` = nível com que entra quem escolhe esta categoria ao criar conta.
+  LEAGUES: [
+    { name: 'Elite',      desc: 'Joga torneios e competições',          min: 5.0, start: 5.5, color: '#FFB38A', bg: '#3A2618' },
+    { name: 'Competição', desc: 'Joga sets completos com serviço regular', min: 4.0, start: 4.5, color: '#8AB8FF', bg: '#182A44' },
+    { name: 'Intermédio', desc: 'Mantém trocas de bola e joga pontos',  min: 3.0, start: 3.5, color: '#9BE08A', bg: '#1A3318' },
+    { name: 'Iniciante',  desc: 'Ainda está a aprender as pancadas',    min: 0,   start: 2.5, color: '#D5DDD7', bg: '#2A302B' },
+  ],
+  PRIZES: [
+    { when: 'Ano',   title: 'Aula particular grátis',   desc: 'Para o jogador do ano (mais jogos confirmados no ano)' },
+    { when: 'Mês',   title: 'Pack de bolas',            desc: 'Sorteio entre todos com o mínimo de jogos' },
+    { when: 'Época', title: 'Troféu TENNOVA CHALLENGE', desc: '1.º do ranking a 31 de dezembro' },
+  ],
+};
