@@ -1752,6 +1752,41 @@ async function viewRanking() {
 // Desafios e prémios
 // ---------------------------------------------------------------------
 
+// Quadro de prémios: datas reais, regra em poucas palavras e onde está o atleta
+function prizeBoard(me, { mine, leader, min, myYear, year }) {
+  year = Math.max(year, 2027); // a primeira época é 2027
+  const now = new Date();
+  const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+  const MES = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
+  const ranked = players().slice().sort((a, b) => b.points - a.points);
+  const myRank = ranked.findIndex((p) => p.id === me.id) + 1;
+  const first = (n) => String(n || '').split(' ')[0];
+  const rows = [
+    { d: monthEnd.getDate(), m: MES[monthEnd.getMonth()], title: 'Pack de bolas',
+      rule: `Sorteio entre quem fizer pelo menos ${min} jogos no mês.`,
+      you: mine.games >= min ? 'Já estás no sorteio deste mês.' : `Tens ${mine.games} de ${min} jogos.`, bar: Math.min(1, mine.games / min) },
+    { d: monthEnd.getDate(), m: MES[monthEnd.getMonth()], title: 'Medalha de campeão do mês',
+      rule: 'Para quem fizer mais jogos confirmados no mês.',
+      you: leader && leader.games ? (leader.user_id === me.id ? `Estás à frente, com ${leader.games} jogos.` : `${first(prof(leader.user_id).name)} lidera com ${leader.games} · tu tens ${mine.games}.`) : 'Ainda ninguém jogou este mês.' },
+    { d: 31, m: 'DEZ', title: 'Aula particular grátis',
+      rule: `Jogador do ano: mais jogos confirmados em ${year}.`,
+      you: myYear >= 0 ? `Estás em ${myYear + 1}.º lugar.` : `Ainda não tens jogos em ${year}.` },
+    { d: 31, m: 'DEZ', title: 'Troféu TENNOVA CHALLENGE',
+      rule: '1.º do ranking de pontos no fim da época.',
+      you: myRank ? `Estás em ${myRank}.º, com ${me.points} pontos.` : '' },
+  ];
+  return h('section', { class: 'pb', 'aria-label': 'Prémios' },
+    h('div', { class: 'pb-head' }, h('h2', {}, 'Prémios'), h('span', {}, `Época ${year}`)),
+    rows.map((r) => h('div', { class: 'pb-row' },
+      h('div', { class: 'pb-date' }, h('b', {}, String(r.d)), h('span', {}, r.m)),
+      h('div', { class: 'pb-body' },
+        h('div', { class: 'pb-title' }, r.title),
+        h('div', { class: 'pb-rule' }, r.rule),
+        me.is_player !== false && r.you ? h('div', { class: 'pb-you' },
+          r.bar != null ? h('i', { class: 'pb-bar' }, h('i', { style: `width:${Math.round(r.bar * 100)}%` })) : null,
+          r.you) : null))));
+}
+
 async function viewPrizes() {
   await loadProfiles();
   const me = state.me;
@@ -1789,7 +1824,7 @@ async function viewPrizes() {
 
     h('section', { class: 'card stack', style: 'border-color:var(--gold-line)', 'aria-label': `Jogador do ano ${year}` },
       h('div', { class: 'row', style: 'justify-content:space-between' },
-        h('span', { class: 'strong row', style: 'gap:8px' }, art('trophy', 30), `Jogador do ano ${year}`),
+        h('span', { class: 'strong' }, `Jogador do ano ${year}`),
         h('span', { class: 'chip warn' }, 'Prémio: aula particular')),
       yearRows.length ? h('ol', { class: 'list' }, yearRows.slice(0, 3).map((r, i) =>
         h('li', { class: 'row small' + (r.user_id === me.id ? ' strong' : '') },
@@ -1827,11 +1862,7 @@ async function viewPrizes() {
         h('div', { class: 'lg-range' }, h('span', { class: 'lg-chip', style: `--lg-bg:${l.bg};--lg-c:${l.color}` }, leagueRange(l))),
       ])),
       h('p', { class: 'note', style: 'margin:0' }, 'A tua categoria muda sozinha com o teu nível, que vem dos resultados confirmados.')),
-    h('h2', {}, 'Prémios'),
-    h('div', { class: 'prize-grid' }, CONFIG.PRIZES.map((p) => h('div', { class: 'prize-card' },
-      h('div', { class: 'prize-art' }, art(p.when === 'Mês' ? 'ball' : p.when === 'Ano' ? 'medal' : 'trophy', 64, p.when === 'Ano' ? '1.º' : '')),
-      h('span', { class: 'prize-when' }, p.when === 'Época' ? 'Fim da época' : p.when === 'Ano' ? 'Anual' : 'Mensal'),
-      h('div', { class: 'prize-title' }, p.title), h('div', { class: 'tiny muted' }, p.desc)))),
+    prizeBoard(me, { mine, leader, min, myYear, year }),
     h('p', { class: 'note', style: 'margin:0' }, 'Só contam jogos com resultado confirmado pelos dois atletas.'),
     me.is_admin ? h('a', { href: '#/admin', class: 'btn ghost' }, icon('shield', 18), 'Área do treinador') : null);
 }
