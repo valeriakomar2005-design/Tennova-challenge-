@@ -1753,27 +1753,22 @@ async function viewRanking() {
 // ---------------------------------------------------------------------
 
 // Quadro de prémios: datas reais, regra em poucas palavras e onde está o atleta
-function prizeBoard(me, { mine, leader, min, myYear, year }) {
+function prizeBoard(me, { myYear, yearRows, year }) {
   year = Math.max(year, 2027); // a primeira época é 2027
-  const now = new Date();
-  const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-  const MES = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ'];
+  const min = CONFIG.RAFFLE_MIN_GAMES;
+  const myGames = (yearRows.find((r) => r.user_id === me.id) || { games: 0 }).games;
   const ranked = players().slice().sort((a, b) => b.points - a.points);
   const myRank = ranked.findIndex((p) => p.id === me.id) + 1;
-  const first = (n) => String(n || '').split(' ')[0];
   const rows = [
-    { d: monthEnd.getDate(), m: MES[monthEnd.getMonth()], title: 'Pack de bolas',
-      rule: `Sorteio entre quem fizer pelo menos ${min} jogos no mês.`,
-      you: mine.games >= min ? 'Já estás no sorteio deste mês.' : `Tens ${mine.games} de ${min} jogos.`, bar: Math.min(1, mine.games / min) },
-    { d: monthEnd.getDate(), m: MES[monthEnd.getMonth()], title: 'Medalha de campeão do mês',
-      rule: 'Para quem fizer mais jogos confirmados no mês.',
-      you: leader && leader.games ? (leader.user_id === me.id ? `Estás à frente, com ${leader.games} jogos.` : `${first(prof(leader.user_id).name)} lidera com ${leader.games} · tu tens ${mine.games}.`) : 'Ainda ninguém jogou este mês.' },
     { d: 31, m: 'DEZ', title: 'Aula particular grátis',
       rule: `Jogador do ano: mais jogos confirmados em ${year}.`,
-      you: myYear >= 0 ? `Estás em ${myYear + 1}.º lugar.` : `Ainda não tens jogos em ${year}.` },
+      you: myYear >= 0 ? `Estás em ${myYear + 1}.º lugar, com ${myGames} jogos.` : `Ainda não tens jogos em ${year}.` },
     { d: 31, m: 'DEZ', title: 'Medalha TENNOVA CHALLENGE',
       rule: '1.º do ranking de pontos no fim da época.',
       you: myRank ? `Estás em ${myRank}.º, com ${me.points} pontos.` : '' },
+    { d: 31, m: 'DEZ', title: 'Pack de bolas',
+      rule: `Sorteio no fim do ano entre quem fizer pelo menos ${min} jogos.`,
+      you: myGames >= min ? 'Já estás no sorteio.' : `Tens ${myGames} de ${min} jogos.`, bar: Math.min(1, myGames / min) },
   ];
   return h('section', { class: 'pb', 'aria-label': 'Prémios' },
     h('div', { class: 'pb-head' }, h('h2', {}, 'Prémios'), h('span', {}, `Época ${year}`)),
@@ -1791,10 +1786,9 @@ async function viewPrizes() {
   await loadProfiles();
   const me = state.me;
   const year = new Date().getFullYear();
-  const [lastMonth, thisMonth, raffle, myMatches, yearRows] = await Promise.all([
+  const [lastMonth, thisMonth, myMatches, yearRows] = await Promise.all([
     rpc('month_stats', { p_month: monthStart(-1) }),
     rpc('month_stats', { p_month: monthStart(0) }),
-    q(sb.from('raffles').select('*').order('month', { ascending: false }).limit(1)),
     loadMyMatches(),
     rpc('year_stats', { p_year: year }),
   ]);
@@ -1846,14 +1840,6 @@ async function viewPrizes() {
       h('span', { class: 'small' }, 'Ver')),
     await rivalryCard(),
 
-    h('section', { class: 'card stack', 'aria-label': 'Sorteio do mês' },
-      h('div', { class: 'row small', style: 'justify-content:space-between' },
-        h('span', { class: 'strong' }, 'Sorteio do mês'), h('span', { class: 'muted' }, `${mine.games}/${min} jogos`)),
-      h('div', { class: 'bar dark' }, h('i', { style: `width:${Math.min(100, (mine.games / min) * 100)}%` })),
-      h('div', { class: 'tiny muted' }, mine.games >= min ? 'Já estás no sorteio!' : `Faltam ${min - mine.games} jogos para entrares.`),
-      leader ? h('div', { class: 'tiny' }, `Líder do mês: ${prof(leader.user_id).name} com ${leader.games} jogos`) : null,
-      raffle[0] ? h('div', { class: 'tiny muted' }, `Último sorteio (${monthName(raffle[0].month)}): ganhou ${prof(raffle[0].winner).name}`) : null),
-
     h('section', { class: 'card stack', 'aria-label': 'Divisões' },
       h('div', { class: 'sec-head' }, h('h2', {}, 'Categorias'), h('span', { class: 'tiny muted' }, 'Nível')),
       h('div', { class: 'lg-table' }, CONFIG.LEAGUES.flatMap((l) => [
@@ -1862,7 +1848,7 @@ async function viewPrizes() {
         h('div', { class: 'lg-range' }, h('span', { class: 'lg-chip', style: `--lg-bg:${l.bg};--lg-c:${l.color}` }, leagueRange(l))),
       ])),
       h('p', { class: 'note', style: 'margin:0' }, 'A tua categoria muda sozinha com o teu nível, que vem dos resultados confirmados.')),
-    prizeBoard(me, { mine, leader, min, myYear, year }),
+    prizeBoard(me, { myYear, yearRows, year }),
     h('p', { class: 'note', style: 'margin:0' }, 'Só contam jogos com resultado confirmado pelos dois atletas.'),
     me.is_admin ? h('a', { href: '#/admin', class: 'btn ghost' }, icon('shield', 18), 'Área do treinador') : null);
 }
@@ -1984,19 +1970,23 @@ async function viewAdmin() {
           () => rpc('admin_start_tournament', { p_t: t.id }), 'Quadro gerado! Os jogos foram criados.')) : null)),
     ];
   } else {
+    // O sorteio é anual: em dezembro sorteia-se o ano corrente, de janeiro a novembro o ano anterior
+    const now = new Date();
+    const ry = now.getMonth() === 11 ? now.getFullYear() : now.getFullYear() - 1;
     const prev = monthStart(-1);
-    const [lastMonth, raffles] = await Promise.all([
+    const [lastMonth, raffles, yearRowsR] = await Promise.all([
       rpc('month_stats', { p_month: prev }),
       q(sb.from('raffles').select('*').order('month', { ascending: false }).limit(6)),
+      rpc('year_stats', { p_year: ry }),
     ]);
-    const done = raffles.find((r) => r.month === prev);
-    const eligible = lastMonth.filter((s) => s.games >= CONFIG.RAFFLE_MIN_GAMES).length;
+    const done = raffles.find((r) => r.month === `${ry}-01-01`);
+    const eligible = yearRowsR.filter((s) => s.games >= CONFIG.RAFFLE_MIN_GAMES).length;
     content = [
       h('section', { class: 'card stack' },
-        h('h2', {}, `Sorteio de ${monthName(prev)}`),
+        h('h2', {}, `Sorteio do pack de bolas · ${ry}`),
         done ? h('p', { class: 'small', style: 'margin:0' }, `Feito: ganhou ${prof(done.winner).name} (${done.entrants} participantes).`)
-          : [h('p', { class: 'small muted', style: 'margin:0' }, `${eligible} atleta(s) com ${CONFIG.RAFFLE_MIN_GAMES}+ jogos.`),
-            actionBtn('Fazer sorteio', 'primary', () => rpc('draw_raffle', { p_month: prev, p_min: CONFIG.RAFFLE_MIN_GAMES }), 'Sorteio feito!')]),
+          : [h('p', { class: 'small muted', style: 'margin:0' }, `${eligible} atleta(s) com ${CONFIG.RAFFLE_MIN_GAMES} ou mais jogos em ${ry}. Faz o sorteio a 31 de dezembro.`),
+            actionBtn('Fazer sorteio', 'primary', () => rpc('draw_raffle', { p_year: ry, p_min: CONFIG.RAFFLE_MIN_GAMES }), 'Sorteio feito!')]),
       h('h2', {}, `Mais jogos em ${monthName(prev)}`),
       lastMonth.length ? h('ol', { class: 'list' }, lastMonth.slice(0, 5).map((s, i) =>
         h('li', { class: 'card player', style: 'padding:10px 14px' },
@@ -2397,7 +2387,7 @@ function viewRules() {
     sec('target', 'Missões, medalhas e prémios', [
       'Todas as semanas há missões novas (recomeçam à segunda-feira).',
       'Medalhas: primeiro jogo, 10 jogos, 5 vitórias seguidas, 50 jogos e campeão do mês.',
-      `Campeão do mês: quem fizer mais jogos confirmados no mês (ganha a medalha). Jogador do ano: quem fizer mais jogos confirmados no ano. Sorteio mensal entre quem fizer ${CONFIG.RAFFLE_MIN_GAMES} ou mais jogos.`,
+      'Há três prémios, todos anuais, entregues a 31 de dezembro. Campeão do mês é um destaque no site (sem prémio).',
       ...CONFIG.PRIZES.map((p) => `${p.title}: ${p.desc.charAt(0).toLowerCase() + p.desc.slice(1)}.`),
     ]),
     sec('lock', 'Privacidade e respeito', [

@@ -179,7 +179,7 @@ create table public.messages (
 create index messages_match_idx on public.messages (match_id, created_at);
 
 create table public.raffles (
-  month     date primary key,          -- primeiro dia do mês
+  month     date primary key,          -- 1 de janeiro do ano do sorteio
   winner    uuid references public.profiles on delete set null,
   entrants  int not null,
   drawn_at  timestamptz not null default now()
@@ -849,24 +849,24 @@ language sql stable security definer set search_path = public as $$
   order by 2 desc, 3 desc;
 $$;
 
--- Sorteio mensal entre quem fez pelo menos p_min jogos (só administradores)
-create or replace function public.draw_raffle(p_month date, p_min int)
+-- Sorteio anual (pack de bolas) entre quem fez pelo menos p_min jogos no ano (só administradores)
+create or replace function public.draw_raffle(p_year int, p_min int)
 returns uuid language plpgsql security definer set search_path = public as $$
 declare
   w uuid;
   n int;
-  first_day date := date_trunc('month', p_month)::date;
+  first_day date := make_date(p_year, 1, 1);
 begin
   if not is_admin() then raise exception 'Só administradores.'; end if;
   if exists (select 1 from raffles where month = first_day) then
-    raise exception 'O sorteio deste mês já foi feito.';
+    raise exception 'O sorteio deste ano já foi feito.';
   end if;
-  select count(*) into n from month_stats(first_day) s where s.games >= p_min;
-  if n = 0 then raise exception 'Ninguém atingiu o mínimo de jogos neste mês.'; end if;
-  select s.user_id into w from month_stats(first_day) s where s.games >= p_min order by random() limit 1;
+  select count(*) into n from year_stats(p_year) s where s.games >= p_min;
+  if n = 0 then raise exception 'Ninguém atingiu o mínimo de jogos neste ano.'; end if;
+  select s.user_id into w from year_stats(p_year) s where s.games >= p_min order by random() limit 1;
 
   insert into raffles (month, winner, entrants) values (first_day, w, n);
-  perform notify(w, 'raffle', 'Ganhaste o sorteio do mês! Fala com o clube para levantares o prémio.', null);
+  perform notify(w, 'raffle', 'Ganhaste o sorteio do ano: um pack de bolas! Fala com o clube para o levantares.', null);
   return w;
 end $$;
 
@@ -1338,7 +1338,7 @@ grant execute on function public.admin_set_verified(uuid, boolean)              
 grant execute on function public.admin_set_status(uuid, text)                      to authenticated;
 grant execute on function public.month_stats(date)                                 to authenticated;
 grant execute on function public.year_stats(int)                                   to authenticated;
-grant execute on function public.draw_raffle(date, int)                            to authenticated;
+grant execute on function public.draw_raffle(int, int)                             to authenticated;
 grant execute on function public.delete_my_account()                               to authenticated;
 grant execute on function public.claim_admin(text)                                 to authenticated;
 grant execute on function public.admin_set_playing(boolean)                        to authenticated;

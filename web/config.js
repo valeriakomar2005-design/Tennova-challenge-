@@ -20,7 +20,7 @@ export const CONFIG = {
   CAMPOS: ['Campo Indoor 1', 'Campo Indoor 2', 'Campo Outdoor 1', 'Campo Outdoor 2', 'A combinar'],
 
   // Mínimo de jogos confirmados no mês para entrar no sorteio
-  RAFFLE_MIN_GAMES: 8,
+  RAFFLE_MIN_GAMES: 30, // jogos no ano para entrar no sorteio do pack de bolas
 
   // Desafio semanal extra (jogos confirmados com atletas de outra turma, de segunda a domingo)
   WEEKLY_CHALLENGE: { text: 'Joga 2 vezes com atletas de outra turma', goal: 2 },
@@ -33,9 +33,10 @@ export const CONFIG = {
     { name: 'Intermédio', desc: 'Mantém trocas de bola e joga pontos',  min: 3.0, start: 3.5, color: '#9BE08A', bg: '#1A3318' },
     { name: 'Iniciante',  desc: 'Ainda está a aprender as pancadas',    min: 0,   start: 2.5, color: '#D5DDD7', bg: '#2A302B' },
   ],
+  // Três prémios, todos anuais (entregues no fim da época, a 31 de dezembro)
   PRIZES: [
-    { when: 'Ano',   title: 'Aula particular grátis',   desc: 'Para o jogador do ano (mais jogos confirmados no ano)' },
-    { when: 'Mês',   title: 'Pack de bolas',            desc: 'Sorteio entre todos com o mínimo de jogos' },
-    { when: 'Época', title: 'Medalha TENNOVA CHALLENGE', desc: '1.º do ranking a 31 de dezembro' },
+    { when: 'Ano', title: 'Aula particular grátis',    desc: 'Jogador do ano: mais jogos confirmados no ano' },
+    { when: 'Ano', title: 'Medalha TENNOVA CHALLENGE', desc: '1.º do ranking de pontos a 31 de dezembro' },
+    { when: 'Ano', title: 'Pack de bolas',             desc: 'Sorteio no fim do ano entre quem fizer pelo menos 30 jogos' },
   ],
 };
