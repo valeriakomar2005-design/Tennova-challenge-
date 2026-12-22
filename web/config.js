@@ -36,6 +36,6 @@ export const CONFIG = {
   PRIZES: [
     { when: 'Ano',   title: 'Aula particular grátis',   desc: 'Para o jogador do ano (mais jogos confirmados no ano)' },
     { when: 'Mês',   title: 'Pack de bolas',            desc: 'Sorteio entre todos com o mínimo de jogos' },
-    { when: 'Época', title: 'Troféu TENNOVA CHALLENGE', desc: '1.º do ranking a 31 de dezembro' },
+    { when: 'Época', title: 'Medalha TENNOVA CHALLENGE', desc: '1.º do ranking a 31 de dezembro' },
   ],
 };

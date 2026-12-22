@@ -102,7 +102,7 @@ update public.app_secrets set value = 'NOVO-CODIGO-SECRETO' where key = 'admin_c
 | **Open to Play** | Publicas quando estás livre e os atletas com nível parecido (±0.75) recebem uma notificação. |
 | **Missões semanais** | 2 jogos, desafiar alguém novo, ganhar 3, jogar contra alguém acima, jogar contra outra divisão e jogar com outra turma. Recomeçam à segunda-feira. |
 | **Medalhas** | Primeiro jogo, 10 jogos, 5 vitórias seguidas, 50 jogos, campeão do mês. |
-| **Prémios** | **Jogador do ano** (mais jogos confirmados no ano): aula particular grátis. **Sorteio do mês**: pack de bolas entre quem fizer o mínimo de jogos. **Nº1 do ranking no fim da época**: Troféu TENNOVA CHALLENGE. Os prémios mudam-se em `config.js` (`PRIZES`). |
+| **Prémios** | **Jogador do ano** (mais jogos confirmados no ano): aula particular grátis. **Sorteio do mês**: pack de bolas entre quem fizer o mínimo de jogos. **Nº1 do ranking no fim da época**: Medalha TENNOVA CHALLENGE. Os prémios mudam-se em `config.js` (`PRIZES`). |
 | **Torneios** | O treinador cria o torneio, os atletas inscrevem-se e o quadro é gerado por nível (cabeças de série), com isenções se faltar gente. Quem ganha avança sozinho até à final. |
 | **Privacidade** | O email e a data de nascimento nunca aparecem a outros atletas. Num perfil privado os outros só veem nome, turma, nível e ranking. Cada atleta pode apagar a conta. |
 

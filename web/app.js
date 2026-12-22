@@ -1771,7 +1771,7 @@ function prizeBoard(me, { mine, leader, min, myYear, year }) {
     { d: 31, m: 'DEZ', title: 'Aula particular grátis',
       rule: `Jogador do ano: mais jogos confirmados em ${year}.`,
       you: myYear >= 0 ? `Estás em ${myYear + 1}.º lugar.` : `Ainda não tens jogos em ${year}.` },
-    { d: 31, m: 'DEZ', title: 'Troféu TENNOVA CHALLENGE',
+    { d: 31, m: 'DEZ', title: 'Medalha TENNOVA CHALLENGE',
       rule: '1.º do ranking de pontos no fim da época.',
       you: myRank ? `Estás em ${myRank}.º, com ${me.points} pontos.` : '' },
   ];
