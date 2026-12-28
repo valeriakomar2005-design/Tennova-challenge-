@@ -275,7 +275,7 @@ end $$;
 -- Divisões TENNOVA LEAGUES (0 = Elite, 1 = Pro, 2 = Rising, 3 = Starter).
 -- Se mudares os níveis em config.js (LEAGUES), muda-os também aqui.
 create or replace function public.league_idx(p_level numeric) returns int
-language sql immutable as $$
+language sql immutable set search_path = public as $$
   select case when p_level >= 5 then 0 when p_level >= 4 then 1 when p_level >= 3 then 2 else 3 end;
 $$;
 create or replace function public.ladder_leave(p_user uuid)

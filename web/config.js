@@ -5,8 +5,8 @@
 
 export const CONFIG = {
   // Supabase → botão "Connect" (ou Project Settings → API Keys)
-  SUPABASE_URL: 'COLOCA_AQUI_O_PROJECT_URL',            // ex.: https://abcdefgh.supabase.co
-  SUPABASE_ANON_KEY: 'COLOCA_AQUI_A_PUBLISHABLE_KEY',   // a "Publishable key" (sb_publishable_...). NUNCA a "Secret key" (sb_secret_...)
+  SUPABASE_URL: 'https://eozeoavtjqeloegddnvo.supabase.co',            // ex.: https://abcdefgh.supabase.co
+  SUPABASE_ANON_KEY: 'sb_publishable_bvO3Xe8eRlR6KazIRvXAoA_trlZS3xi',   // a "Publishable key" (sb_publishable_...). NUNCA a "Secret key" (sb_secret_...)
 
   CLUB_NAME: 'Clube da Praia',
   CLUB_CITY: 'Póvoa de Varzim',
