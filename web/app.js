@@ -316,7 +316,7 @@ if (!configured) {
         art('ball', 72),
         h('h1', { class: 'land-word' }, 'TENNOVA', h('small', {}, 'CHALLENGE')),
         h('p', { class: 'land-title' }, `Em breve no ${CONFIG.CLUB_NAME}.`),
-        h('p', { class: 'land-sub' }, 'A época 2027 arranca a 1 de janeiro. Desafios, escada, torneios e prémios para todos os atletas do clube.'),
+        h('p', { class: 'land-sub' }, 'A época 2027 arranca a 7 de janeiro. Desafios, escada, torneios e prémios para todos os atletas do clube.'),
         h('p', { class: 'land-sub', style: 'font-size:13px;opacity:.7' }, `${CONFIG.CLUB_NAME} · ${CONFIG.CLUB_CITY}`)))));
   console.info('TENNOVA: preenche SUPABASE_URL e SUPABASE_ANON_KEY no config.js (ver README).');
 } else {
