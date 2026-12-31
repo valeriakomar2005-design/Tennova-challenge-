@@ -180,6 +180,8 @@ function friendlyError(e) {
   if (/Email not confirmed/i.test(msg)) return 'Ainda não confirmaste o email. Vê a tua caixa de correio.';
   if (/User already registered/i.test(msg)) return 'Já existe uma conta com este email.';
   if (/Password should be at least/i.test(msg)) return 'A palavra-passe tem de ter pelo menos 6 caracteres.';
+  if (/email.*(rate limit|send_rate)|over_email_send/i.test(msg)) return 'Agora não conseguimos enviar o email. Tenta outra vez daqui a uma hora ou fala com a Valéria no clube.';
+  if (/not authorized|sending (confirmation|recovery|magic)|Error sending/i.test(msg)) return 'Não conseguimos enviar o email para este endereço. Fala com a Valéria no clube para ativar a tua conta.';
   if (/rate limit/i.test(msg)) return 'Demasiadas tentativas. Espera um pouco e tenta outra vez.';
   if (/Failed to fetch|NetworkError/i.test(msg)) return 'Sem ligação. Verifica a internet.';
   return msg;
